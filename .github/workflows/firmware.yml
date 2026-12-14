@@ -1,0 +1,72 @@
+# MCUboot and the controller, on the Zephyr revision west.yml pins
+# (s7-counter's). A v* tag publishes them as a release; the tag must match
+# firmware/VERSION.
+name: firmware
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: pulzr-fanstel-bu840xe
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Zephyr workspace and SDK
+        uses: zephyrproject-rtos/action-zephyr-setup@v1
+        with:
+          app-path: pulzr-fanstel-bu840xe
+          toolchains: arm-zephyr-eabi
+      - name: Build
+        env:
+          ZEPHYR_WORKSPACE: ${{ github.workspace }}
+        run: |
+          ./pulzr-fanstel-bu840xe/firmware/build.sh "$GITHUB_WORKSPACE/build"
+          mkdir out
+          cp build/firmware/zephyr/zephyr.signed.bin build/firmware/zephyr/zephyr.signed.hex out/
+          cp build/mcuboot/zephyr/zephyr.hex out/mcuboot.hex
+          python bootloader/mcuboot/scripts/imgtool.py dumpinfo out/zephyr.signed.bin | grep -E 'version|img_size'
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bu840xe-firmware
+          path: out/
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: bu840xe-firmware
+          path: out
+      - name: Check the tag against firmware/VERSION
+        run: |
+          v=$(awk -F' = ' '/MAJOR/{a=$2}/MINOR/{b=$2}/PATCHLEVEL/{c=$2}END{print a"."b"."c}' firmware/VERSION)
+          [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "::error::tag $GITHUB_REF_NAME but firmware/VERSION is $v"; exit 1; }
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out && sha256sum * > SHA256SUMS && cat SHA256SUMS && cd ..
+          size=$(stat -c %s out/zephyr.signed.bin)
+          sha=$(sha256sum out/zephyr.signed.bin | cut -d' ' -f1)
+          gh release create "$GITHUB_REF_NAME" out/* --title "BU840XE $GITHUB_REF_NAME" --notes "$(printf '%s\n' \
+            "zephyr.signed.bin is the update over USB: Update Firmware in Pulzr with" \
+            "" \
+            "| | |" "|---|---|" \
+            "| Image URL | https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/zephyr.signed.bin |" \
+            "| SHA-256 | \`$sha\` |" "| Size | $size |" \
+            "" \
+            "mcuboot.hex and zephyr.signed.hex are the first flash, over SWD (README). Unsigned: MCUboot checks only the SHA-256.")"

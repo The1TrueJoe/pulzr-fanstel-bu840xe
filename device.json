@@ -1,0 +1,14 @@
+{
+  "transport": "ip",
+  "accessory": {
+    "role": "radio",
+    "usb": [{"vid": "2fe3", "pid": "000b"}, {"vid": "1915", "pid": "521a"}],
+    "status": "status",
+    "facts": [
+      {"id": "firmware", "title": "Firmware"},
+      {"id": "confirmed", "title": "Confirmed", "type": "bool"},
+      {"id": "waiting", "title": "Waiting In Slot 1"},
+      {"id": "updates", "title": "USB Updates", "type": "bool"}
+    ]
+  }
+}

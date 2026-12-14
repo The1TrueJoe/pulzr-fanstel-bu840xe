@@ -1,0 +1,456 @@
+[
+  {
+    "name": "status",
+    "command": "status",
+    "device": {
+      "name": "BU840XE",
+      "eui": "acc:b840"
+    },
+    "results": [
+      {
+        "ok": true,
+        "images": [
+          {
+            "slot": 0,
+            "version": "0.0.2",
+            "hash": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "active": true,
+            "confirmed": true,
+            "pending": false,
+            "permanent": false,
+            "bootable": true
+          }
+        ]
+      }
+    ],
+    "expect": {
+      "status": "done",
+      "data": {
+        "images": [
+          {
+            "slot": 0,
+            "version": "0.0.2",
+            "hash": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "active": true,
+            "confirmed": true,
+            "pending": false,
+            "permanent": false,
+            "bootable": true
+          }
+        ],
+        "state": {
+          "firmware": "0.0.2",
+          "confirmed": true,
+          "waiting": null,
+          "updates": true
+        }
+      },
+      "state": {
+        "firmware": "0.0.2",
+        "confirmed": true,
+        "waiting": null,
+        "updates": true
+      }
+    }
+  },
+  {
+    "name": "status, Fanstel's factory firmware",
+    "command": "status",
+    "device": {
+      "name": "BU840XE",
+      "eui": "acc:b840"
+    },
+    "results": [
+      {
+        "ok": false,
+        "error": "failed error no SMP answer (group 1, command 0) in 15 s"
+      }
+    ],
+    "expect": {
+      "status": "done",
+      "data": {
+        "updates": false,
+        "error": "failed error no SMP answer (group 1, command 0) in 15 s",
+        "note": "It answers no updates over USB: flash it once over SWD."
+      },
+      "state": {
+        "firmware": null,
+        "confirmed": null,
+        "waiting": null,
+        "updates": false
+      }
+    }
+  },
+  {
+    "name": "status, a gateway without USB SMP",
+    "command": "status",
+    "device": {
+      "name": "BU840XE",
+      "eui": "acc:b840"
+    },
+    "results": [
+      {
+        "ok": false,
+        "error": "unknown ip.http, ip.tcp, ip.udp"
+      }
+    ],
+    "expect": {
+      "status": "failed",
+      "reason": "unknown"
+    }
+  },
+  {
+    "name": "update, confirmed after the reset",
+    "command": "firmware.update",
+    "params": {
+      "url": "https://github.com/The1TrueJoe/pulzr-fanstel-bu840xe/releases/download/v0.0.3/zephyr.signed.bin",
+      "sha256": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+      "size": 174468
+    },
+    "device": {
+      "name": "BU840XE",
+      "eui": "acc:b840"
+    },
+    "results": [
+      {
+        "ok": true,
+        "before": [
+          {
+            "slot": 0,
+            "version": "0.0.2",
+            "hash": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "active": true,
+            "confirmed": true,
+            "pending": false,
+            "permanent": false,
+            "bootable": true
+          }
+        ],
+        "slot1": {
+          "hash": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+          "version": "0.0.3"
+        },
+        "size": 174468,
+        "bytes": 174468,
+        "resumed_from": 0,
+        "seconds": 7.4
+      },
+      {
+        "ok": true,
+        "images": [
+          {
+            "slot": 0,
+            "version": "0.0.3",
+            "hash": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "active": true,
+            "confirmed": true,
+            "pending": false,
+            "permanent": false,
+            "bootable": true
+          },
+          {
+            "slot": 1,
+            "version": "0.0.2",
+            "hash": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "active": false,
+            "confirmed": false,
+            "pending": false,
+            "permanent": false,
+            "bootable": true
+          }
+        ]
+      }
+    ],
+    "expect": {
+      "status": "done",
+      "data": {
+        "version": "0.0.3",
+        "was": "0.0.2",
+        "confirmed": true,
+        "bytes": 174468,
+        "seconds": 7.4
+      },
+      "state": {
+        "firmware": "0.0.3",
+        "confirmed": true,
+        "waiting": null,
+        "updates": true
+      }
+    }
+  },
+  {
+    "name": "update, confirmed a moment later",
+    "command": "firmware.update",
+    "params": {
+      "url": "https://github.com/The1TrueJoe/pulzr-fanstel-bu840xe/releases/download/v0.0.3/zephyr.signed.bin",
+      "sha256": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+      "size": 174468
+    },
+    "device": {
+      "name": "BU840XE",
+      "eui": "acc:b840"
+    },
+    "results": [
+      {
+        "ok": true,
+        "before": [
+          {
+            "slot": 0,
+            "version": "0.0.2",
+            "hash": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "active": true,
+            "confirmed": true,
+            "pending": false,
+            "permanent": false,
+            "bootable": true
+          }
+        ],
+        "slot1": {
+          "hash": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+          "version": "0.0.3"
+        },
+        "size": 174468,
+        "bytes": 174468,
+        "resumed_from": 0,
+        "seconds": 7.4
+      },
+      {
+        "ok": true,
+        "images": [
+          {
+            "slot": 0,
+            "version": "0.0.3",
+            "hash": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "active": true,
+            "confirmed": false,
+            "pending": false,
+            "permanent": false,
+            "bootable": true
+          },
+          {
+            "slot": 1,
+            "version": "0.0.2",
+            "hash": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "active": false,
+            "confirmed": false,
+            "pending": false,
+            "permanent": false,
+            "bootable": true
+          }
+        ]
+      },
+      {
+        "ok": true,
+        "images": [
+          {
+            "slot": 0,
+            "version": "0.0.3",
+            "hash": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "active": true,
+            "confirmed": true,
+            "pending": false,
+            "permanent": false,
+            "bootable": true
+          },
+          {
+            "slot": 1,
+            "version": "0.0.2",
+            "hash": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "active": false,
+            "confirmed": false,
+            "pending": false,
+            "permanent": false,
+            "bootable": true
+          }
+        ]
+      }
+    ],
+    "expect": {
+      "status": "done",
+      "data": {
+        "version": "0.0.3",
+        "was": "0.0.2",
+        "confirmed": true,
+        "bytes": 174468,
+        "seconds": 7.4
+      },
+      "state": {
+        "firmware": "0.0.3",
+        "confirmed": true,
+        "waiting": null,
+        "updates": true
+      }
+    }
+  },
+  {
+    "name": "update, rolled back",
+    "command": "firmware.update",
+    "params": {
+      "url": "https://github.com/The1TrueJoe/pulzr-fanstel-bu840xe/releases/download/v0.0.3/zephyr.signed.bin",
+      "sha256": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+      "size": 174468
+    },
+    "device": {
+      "name": "BU840XE",
+      "eui": "acc:b840"
+    },
+    "results": [
+      {
+        "ok": true,
+        "before": [
+          {
+            "slot": 0,
+            "version": "0.0.2",
+            "hash": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "active": true,
+            "confirmed": true,
+            "pending": false,
+            "permanent": false,
+            "bootable": true
+          }
+        ],
+        "slot1": {
+          "hash": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+          "version": "0.0.3"
+        },
+        "size": 174468,
+        "bytes": 174468,
+        "resumed_from": 0,
+        "seconds": 7.4
+      },
+      {
+        "ok": true,
+        "images": [
+          {
+            "slot": 0,
+            "version": "0.0.2",
+            "hash": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "active": true,
+            "confirmed": true,
+            "pending": false,
+            "permanent": false,
+            "bootable": true
+          },
+          {
+            "slot": 1,
+            "version": "0.0.3",
+            "hash": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "active": false,
+            "confirmed": false,
+            "pending": false,
+            "permanent": false,
+            "bootable": true
+          }
+        ]
+      }
+    ],
+    "expect": {
+      "status": "failed",
+      "reason": "error",
+      "error": "it rolled back to 0.0.2: the new image never confirmed itself",
+      "state": {
+        "firmware": "0.0.2",
+        "confirmed": true,
+        "waiting": null,
+        "updates": true
+      }
+    }
+  },
+  {
+    "name": "update, already running it",
+    "command": "firmware.update",
+    "params": {
+      "url": "https://github.com/The1TrueJoe/pulzr-fanstel-bu840xe/releases/download/v0.0.3/zephyr.signed.bin",
+      "sha256": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+      "size": 174468
+    },
+    "device": {
+      "name": "BU840XE",
+      "eui": "acc:b840"
+    },
+    "results": [
+      {
+        "ok": true,
+        "already": true,
+        "before": [
+          {
+            "slot": 0,
+            "version": "0.0.3",
+            "hash": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "active": true,
+            "confirmed": true,
+            "pending": false,
+            "permanent": false,
+            "bootable": true
+          }
+        ]
+      }
+    ],
+    "expect": {
+      "status": "done",
+      "data": {
+        "already": true,
+        "version": "0.0.3",
+        "confirmed": true
+      },
+      "state": {
+        "firmware": "0.0.3",
+        "confirmed": true,
+        "waiting": null,
+        "updates": true
+      }
+    }
+  },
+  {
+    "name": "update, the download did not match",
+    "command": "firmware.update",
+    "params": {
+      "url": "https://github.com/The1TrueJoe/pulzr-fanstel-bu840xe/releases/download/v0.0.3/zephyr.signed.bin",
+      "sha256": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+      "size": 174468
+    },
+    "device": {
+      "name": "BU840XE",
+      "eui": "acc:b840"
+    },
+    "results": [
+      {
+        "ok": false,
+        "error": "invalid the image's SHA-256 is 00, not the one asked for"
+      }
+    ],
+    "expect": {
+      "status": "failed",
+      "reason": "undeliverable"
+    }
+  },
+  {
+    "name": "update, not https",
+    "command": "firmware.update",
+    "device": {
+      "name": "BU840XE",
+      "eui": "acc:b840"
+    },
+    "params": {
+      "url": "http://example.com/zephyr.signed.bin",
+      "sha256": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+      "size": 1
+    },
+    "expect": {
+      "status": "failed",
+      "reason": "invalid"
+    }
+  },
+  {
+    "name": "an unknown command",
+    "command": "reboot",
+    "device": {
+      "name": "BU840XE",
+      "eui": "acc:b840"
+    },
+    "expect": {
+      "status": "failed",
+      "reason": "unknown"
+    }
+  }
+]

@@ -1,0 +1,27 @@
+[
+  {
+    "name": "status",
+    "title": "Status",
+    "role": "operator",
+    "remote": true,
+    "expirySeconds": 900,
+    "params": {"type": "object", "properties": {}}
+  },
+  {
+    "name": "firmware.update",
+    "title": "Update Firmware",
+    "role": "owner",
+    "remote": true,
+    "confirm": true,
+    "expirySeconds": 900,
+    "params": {
+      "type": "object",
+      "required": ["url", "sha256", "size"],
+      "properties": {
+        "url": {"type": "string", "title": "Image URL", "pattern": "^https://", "maxLength": 2048},
+        "sha256": {"type": "string", "title": "SHA-256", "pattern": "^[0-9a-f]{64}$"},
+        "size": {"type": "integer", "title": "Size", "minimum": 1, "maximum": 1048576}
+      }
+    }
+  }
+]

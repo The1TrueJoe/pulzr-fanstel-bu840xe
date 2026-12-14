@@ -1,0 +1,15 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  # tests.json in the runtime Pulzr runs the codec in. Pulzr deploys a push
+  # when this run passes.
+  codec:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pulzar-net/pulzr-codec@v0.2.0

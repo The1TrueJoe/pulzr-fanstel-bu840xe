@@ -1,0 +1,24 @@
+# The Zephyr revision s7-counter pins (s7-counter/west.yml), with only the
+# modules this build uses: CI's workspace.
+#   west init -l pulzr-fanstel-bu840xe && west update
+manifest:
+  remotes:
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
+
+  projects:
+    - name: zephyr
+      remote: zephyrproject-rtos
+      revision: 161f758ba363ec90cd9b727a5d82e6c86efa85ad
+      import:
+        name-allowlist:
+          - cmsis
+          - cmsis_6
+          - hal_nordic
+          - mcuboot
+          - picolibc
+          - segger
+          - zcbor
+
+  self:
+    path: pulzr-fanstel-bu840xe

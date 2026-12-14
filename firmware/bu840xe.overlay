@@ -1,0 +1,43 @@
+/*
+ * Fanstel BU840XE: a BT840XE module (nRF52840 + Skyworks SKY66112-11
+ * front end, u.FL antenna) on the nRF52840 Dongle's layout, with the same
+ * Nordic USB bootloader after the MBR.
+ *
+ * Front-end pins are Fanstel's (BT840 datasheet v1.26, "Control Skyworks
+ * Power Amplifier"): CTX P0.17, CRX P0.19, CHL P0.08, CPS P0.06. The
+ * controller drives CTX and CRX around each radio event; CHL and CPS are
+ * fixed. P0.06 and P0.08 are the Dongle board's LEDs, which nothing here
+ * drives (no LED or PWM driver is built).
+ */
+
+/ {
+	sky66112: radio-fem {
+		compatible = "radio-fem-two-ctrl-pins";
+		ctx-gpios = <&gpio0 17 GPIO_ACTIVE_HIGH>;
+		ctx-settle-time-us = <23>;
+		crx-gpios = <&gpio0 19 GPIO_ACTIVE_HIGH>;
+		crx-settle-time-us = <5>;
+	};
+};
+
+&radio {
+	fem = <&sky66112>;
+};
+
+&gpio0 {
+	/* Low: the PA and LNA in the path, not bypassed. */
+	sky66112-cps {
+		gpio-hog;
+		gpios = <6 GPIO_ACTIVE_HIGH>;
+		output-low;
+	};
+
+	/* High: the PA's high-power mode. With the radio at 0 dBm that is
+	 * about +20 dBm out; the module's FCC grant allows the radio at +2.
+	 */
+	sky66112-chl {
+		gpio-hog;
+		gpios = <8 GPIO_ACTIVE_HIGH>;
+		output-high;
+	};
+};
