@@ -27,7 +27,7 @@ by the accessory's USB id.
 | Command | What |
 |---|---|
 | `status` | Its image list: the running version, whether it is confirmed, what waits in slot 1. Its `state`, shown on the gateway's Backhaul. Run when it is attached |
-| `firmware.update` | `url`, `sha256` and `size` of a `zephyr.signed.bin` (a release's notes give all three). The gateway fetches it, checks its length and SHA-256 before the dongle is touched, uploads it to slot 1, marks it for a test boot and resets the dongle. MCUboot runs it once and the image confirms itself once its USB is up; the command then reads the list again: the new image in slot 0, confirmed, is done, the old one is a rollback. The gateway's Bluetooth is gone for about 30 s, so it is a person's, in the console |
+| `firmware.update` | `url`, `sha256` and `size` of a `zephyr.signed.bin` (a release's notes give all three). Pulzr fetches it from a host `device.json` lists (`cloud.hosts`: GitHub's) and checks its length and SHA-256 before anything reaches the gateway, which gets a one-time link to it, uploads it to slot 1, marks it for a test boot and resets the dongle. MCUboot runs it once and the image confirms itself once its USB is up; the command then reads the list again: the new image in slot 0, confirmed, is done, the old one is a rollback. The gateway's Bluetooth is gone for about 15 s, so it is a person's, in the console |
 
 The gateway fetches only from its firmware hosts (PulzrOS
 `pulzr.edge.firmware_hosts`).
