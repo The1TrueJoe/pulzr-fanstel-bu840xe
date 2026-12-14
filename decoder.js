@@ -20,8 +20,8 @@
 // firmware.update reads the list again once the dongle is back: slot 0 the
 // new image, confirmed, is done; the old one there is a rollback.
 
-// The swap of a ~170 KB image takes about 20 s, then USB enumerates again.
-var BACK_S = 90;
+// The swap of a ~170 KB image took about 10 s on the bench, then USB came back.
+var BACK_S = 60;
 
 function failed(error, reason) {
   return {data: {status: 'failed', error: error, reason: reason || 'error'}};
