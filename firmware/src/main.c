@@ -8,16 +8,16 @@
  *     USB or controller does not start, resets itself, and MCUboot runs the
  *     old image again. An image flashed over SWD confirms at boot.
  *
- * Then main drives the RGB LED, most important first:
+ * Then main drives the bottom RGB LED, most important first:
  *   fault    red blinks 4 times a second: USB or the controller did not
  *            start
  *   update   red and blue take turns, 4 times a second: an image is being
  *            uploaded, or is uploaded and waiting for the reset
  *   waiting  blue flashes once every 2 s: no host has configured USB, or
  *            it suspended the port
- *   ready    green steady, blinking off briefly as HCI events and data go
- *            to the host, at most 4 blinks a second
- * It is dark while MCUboot swaps an image in.
+ *   ready    green steady
+ * and the top one: blue flashes as HCI events and data go to the host, at
+ * most 4 times a second. Both are dark while MCUboot swaps an image in.
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -47,6 +47,7 @@
 static const struct gpio_dt_spec red = GPIO_DT_SPEC_GET(DT_ALIAS(led_red), gpios);
 static const struct gpio_dt_spec green = GPIO_DT_SPEC_GET(DT_ALIAS(led_green), gpios);
 static const struct gpio_dt_spec blue = GPIO_DT_SPEC_GET(DT_ALIAS(led_blue), gpios);
+static const struct gpio_dt_spec top_blue = GPIO_DT_SPEC_GET(DT_ALIAS(led_top_blue), gpios);
 
 /* bt_hci_preinit's bt_enable_raw, run before main; -EAGAIN if it never ran. */
 static int bt_rc = -EAGAIN;
@@ -181,6 +182,7 @@ int main(void)
 	gpio_pin_configure_dt(&red, GPIO_OUTPUT_INACTIVE);
 	gpio_pin_configure_dt(&green, GPIO_OUTPUT_INACTIVE);
 	gpio_pin_configure_dt(&blue, GPIO_OUTPUT_INACTIVE);
+	gpio_pin_configure_dt(&top_blue, GPIO_OUTPUT_INACTIVE);
 	mgmt_callback_register(&dfu_cb);
 	mgmt_callback_register(&smp_cb);
 
@@ -196,6 +198,7 @@ int main(void)
 	for (;;) {
 		int64_t now = k_uptime_get();
 		atomic_val_t n = atomic_get(&hci_in);
+		bool act = false;
 
 		if (wdt_ch >= 0) {
 			wdt_feed(wdt, wdt_ch);
@@ -216,13 +219,15 @@ int main(void)
 		} else if (!atomic_get(&configured) || atomic_get(&suspended)) {
 			show(false, false, now % 2000 < 100);
 		} else {
-			/* Off for 50 ms, then on for at least 200 ms. */
+			/* On for 100 ms, then off for at least 150 ms. */
 			if (n != seen && now - blink_at >= 250) {
 				seen = n;
 				blink_at = now;
 			}
-			show(false, now - blink_at >= 50, false);
+			show(false, true, false);
+			act = now - blink_at < 100;
 		}
+		gpio_pin_set_dt(&top_blue, act);
 		k_msleep(TICK_MS);
 	}
 	return 0;

@@ -8,8 +8,9 @@
  * controller drives CTX and CRX around each radio event; CHL and CPS are
  * fixed. P0.06 and P0.08 are the Dongle board's LEDs, so its LED nodes go.
  *
- * LEDs: one RGB LED, each color lit by a low pin: red P0.11, green P0.13,
- * blue P0.12 (found on the bench: Fanstel publishes no BU840XE schematic). Green and blue need VDD at 3.0 V,
+ * LEDs: two RGB LEDs, each color lit by a low pin (found on the bench:
+ * Fanstel publishes no BU840XE schematic). Bottom: red P0.11, green P0.13,
+ * blue P0.12. Top: red P0.28, green P0.26, blue P0.27. Green and blue need VDD at 3.0 V,
  * which the board's early init sets in REGOUT0.
  */
 
@@ -48,12 +49,25 @@
 			gpios = <&gpio0 12 GPIO_ACTIVE_LOW>;
 			label = "LED blue";
 		};
+		led_top_red: led_top_red {
+			gpios = <&gpio0 28 GPIO_ACTIVE_LOW>;
+			label = "Top LED red";
+		};
+		led_top_green: led_top_green {
+			gpios = <&gpio0 26 GPIO_ACTIVE_LOW>;
+			label = "Top LED green";
+		};
+		led_top_blue: led_top_blue {
+			gpios = <&gpio0 27 GPIO_ACTIVE_LOW>;
+			label = "Top LED blue";
+		};
 	};
 
 	aliases {
 		led-red = &led_red;
 		led-green = &led_green;
 		led-blue = &led_blue;
+		led-top-blue = &led_top_blue;
 	};
 
 	sky66112: radio-fem {

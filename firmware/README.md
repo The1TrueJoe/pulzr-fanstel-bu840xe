@@ -23,18 +23,22 @@ from the chip (`hotplug.d/bluetooth/40-pulzr-probe`).
 
 ## LEDs
 
-One RGB LED, each color lit by a low pin: red P0.11, green P0.13, blue P0.12.
-Fanstel publishes no BU840XE schematic; the pins were found on the bench. The
-overlay drops the nRF52840 Dongle's other LED nodes, two of whose pins
-(P0.06, P0.08) are the front end's.
+Two RGB LEDs, each color lit by a low pin: bottom red P0.11, green P0.13,
+blue P0.12; top red P0.28, green P0.26, blue P0.27. Fanstel publishes no
+BU840XE schematic; the pins were found on the bench. The overlay drops the
+nRF52840 Dongle's LED nodes, two of whose pins (P0.06, P0.08) are the front
+end's here.
 
-| Pattern | Means |
-|---|---|
-| Green steady, blinking off briefly | Ready; each blink is HCI events or data to the host, at most 4 a second |
-| Blue flash every 2 s | No host has configured USB, or it suspended the port |
-| Red and blue taking turns | An image is uploading, or uploaded and waiting for the reset |
-| Dark, for about 20 s after an update | MCUboot swapping the image in |
-| Red blinking fast | USB or the Bluetooth controller did not start (the image stays unconfirmed) |
+The bottom LED is the dongle's state, the top one its traffic:
+
+| LED | Pattern | Means |
+|---|---|---|
+| Bottom | Green steady | Ready |
+| Bottom | Blue flash every 2 s | No host has configured USB, or it suspended the port |
+| Bottom | Red and blue taking turns | An image is uploading, or uploaded and waiting for the reset |
+| Bottom | Red blinking fast | USB or the Bluetooth controller did not start (the image stays unconfirmed) |
+| Top | Blue flash | HCI events or data to the host, at most 4 a second |
+| Both | Dark, for about 20 s after an update | MCUboot swapping the image in |
 
 ## Build
 
