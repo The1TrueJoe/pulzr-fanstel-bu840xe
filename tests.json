@@ -283,6 +283,183 @@
     }
   },
   {
+    "name": "update, read before the reset took, again after it",
+    "command": "firmware.update",
+    "params": {
+      "url": "https://github.com/The1TrueJoe/pulzr-fanstel-bu840xe/releases/download/v0.0.3/zephyr.signed.bin",
+      "sha256": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+      "size": 174468
+    },
+    "device": {
+      "name": "BU840XE",
+      "eui": "acc:b840"
+    },
+    "results": [
+      {
+        "ok": true,
+        "before": [
+          {
+            "slot": 0,
+            "version": "0.0.2",
+            "hash": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "active": true,
+            "confirmed": true,
+            "pending": false,
+            "permanent": false,
+            "bootable": true
+          }
+        ],
+        "slot1": {
+          "hash": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+          "version": "0.0.3"
+        },
+        "size": 174468,
+        "bytes": 174468,
+        "resumed_from": 0,
+        "seconds": 7.4
+      },
+      {
+        "ok": true,
+        "images": [
+          {
+            "slot": 0,
+            "version": "0.0.2",
+            "hash": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "active": true,
+            "confirmed": true,
+            "pending": false,
+            "permanent": false,
+            "bootable": true
+          },
+          {
+            "slot": 1,
+            "version": "0.0.3",
+            "hash": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "active": false,
+            "confirmed": false,
+            "pending": true,
+            "permanent": false,
+            "bootable": true
+          }
+        ]
+      },
+      {
+        "ok": true,
+        "images": [
+          {
+            "slot": 0,
+            "version": "0.0.3",
+            "hash": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "active": true,
+            "confirmed": true,
+            "pending": false,
+            "permanent": false,
+            "bootable": true
+          },
+          {
+            "slot": 1,
+            "version": "0.0.2",
+            "hash": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "active": false,
+            "confirmed": false,
+            "pending": false,
+            "permanent": false,
+            "bootable": true
+          }
+        ]
+      }
+    ],
+    "expect": {
+      "status": "done",
+      "data": {
+        "version": "0.0.3",
+        "was": "0.0.2",
+        "confirmed": true,
+        "bytes": 174468,
+        "seconds": 7.4
+      },
+      "state": {
+        "firmware": "0.0.3",
+        "confirmed": true,
+        "waiting": null,
+        "updates": true
+      }
+    }
+  },
+  {
+    "name": "update, read before the reset took, nothing more yet",
+    "command": "firmware.update",
+    "params": {
+      "url": "https://github.com/The1TrueJoe/pulzr-fanstel-bu840xe/releases/download/v0.0.3/zephyr.signed.bin",
+      "sha256": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+      "size": 174468
+    },
+    "device": {
+      "name": "BU840XE",
+      "eui": "acc:b840"
+    },
+    "results": [
+      {
+        "ok": true,
+        "before": [
+          {
+            "slot": 0,
+            "version": "0.0.2",
+            "hash": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "active": true,
+            "confirmed": true,
+            "pending": false,
+            "permanent": false,
+            "bootable": true
+          }
+        ],
+        "slot1": {
+          "hash": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+          "version": "0.0.3"
+        },
+        "size": 174468,
+        "bytes": 174468,
+        "resumed_from": 0,
+        "seconds": 7.4
+      },
+      {
+        "ok": true,
+        "images": [
+          {
+            "slot": 0,
+            "version": "0.0.2",
+            "hash": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "active": true,
+            "confirmed": true,
+            "pending": false,
+            "permanent": false,
+            "bootable": true
+          },
+          {
+            "slot": 1,
+            "version": "0.0.3",
+            "hash": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "active": false,
+            "confirmed": false,
+            "pending": true,
+            "permanent": false,
+            "bootable": true
+          }
+        ]
+      }
+    ],
+    "expect": {
+      "status": "pending",
+      "intents": [
+        {
+          "op": "usb.smp.images",
+          "wait_s": 60,
+          "label": "after reset"
+        }
+      ]
+    }
+  },
+  {
     "name": "update, rolled back",
     "command": "firmware.update",
     "params": {

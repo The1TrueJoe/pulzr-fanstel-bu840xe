@@ -22,6 +22,8 @@
 
 // The swap of a ~170 KB image took about 10 s on the bench, then USB came back.
 var BACK_S = 60;
+// Image list reads after the upload, at most: one can come before the reset.
+var READS = 4;
 
 function failed(error, reason) {
   return {data: {status: 'failed', error: error, reason: reason || 'error'}};
@@ -90,25 +92,28 @@ function update(ip) {
   }
   if (!up.slot1 || !up.slot1.hash) return failed('the gateway gave no slot 1 hash after the upload');
   // Back from the reset, and checked: wait for it, then read its list.
-  if (r.length < 2) return ask({op: 'usb.smp.images', wait_s: BACK_S, label: 'after reset'});
-  if (!r[1].ok) {
-    return unanswered(r[1]) || failed('it did not come back after the reset: ' + (r[1].error || ''), 'error');
+  var reads = r.slice(1), last = reads[reads.length - 1];
+  if (!last) return ask({op: 'usb.smp.images', wait_s: BACK_S, label: 'after reset'});
+  if (!last.ok) {
+    return unanswered(last) || failed('it did not come back after the reset: ' + (last.error || ''), 'error');
   }
-  var s0 = slot(r[1].images, 0), now = state(r[1].images);
-  if (!s0 || s0.hash !== up.slot1.hash) {
+  var s0 = slot(last.images, 0), s1 = slot(last.images, 1), now = state(last.images);
+  var mine = s0 && s0.hash === up.slot1.hash;
+  // The new image still pending in slot 1: the read reached the old image
+  // before its reset took. Read again; the port is gone a while, then back.
+  if (!mine && s1 && s1.hash === up.slot1.hash && s1.pending && reads.length < READS) {
+    return ask({op: 'usb.smp.images', wait_s: BACK_S, label: 'after reset'});
+  }
+  if (!mine) {
     return {data: {status: 'failed', reason: 'error', state: now,
                    error: 'it rolled back to ' + (s0 ? s0.version : 'nothing') + ': the new image never confirmed itself'}};
   }
   // Running the new image, not yet confirmed: it confirms itself once its
   // USB is up, so a moment later it has.
   if (!s0.confirmed) {
-    if (r.length < 3) return ask({op: 'usb.smp.images', wait_s: BACK_S, label: 'confirmed?'});
-    var s0b = r[2].ok ? slot(r[2].images, 0) : null;
-    now = r[2].ok ? state(r[2].images) : now;
-    if (!s0b || s0b.hash !== up.slot1.hash || !s0b.confirmed) {
-      return {data: {status: 'failed', reason: 'error', state: now,
-                     error: 'the new image runs but has not confirmed itself: the next reset rolls it back'}};
-    }
+    if (reads.length < READS) return ask({op: 'usb.smp.images', wait_s: BACK_S, label: 'confirmed?'});
+    return {data: {status: 'failed', reason: 'error', state: now,
+                   error: 'the new image runs but has not confirmed itself: the next reset rolls it back'}};
   }
   return {data: {status: 'done', state: now,
                  data: {version: now.firmware, was: was ? was.version : null, confirmed: true,
