@@ -5,18 +5,20 @@
 // Flashed with this repository's firmware (firmware/), it is two things on
 // USB: a Bluetooth controller the gateway's own Bluetooth stack uses, and an
 // mcumgr (SMP) port for its updates, under MCUboot. This codec speaks only to
-// the second, through two gateway requests that name no port: the gateway
-// finds it by the accessory's USB id.
+// the second, through gateway requests that name no port: the gateway finds
+// it by the accessory's USB id.
 //
 //   usb.smp.images   its image list: slot, version, hash, active, confirmed,
 //                    pending. `wait_s` waits that long for it to come back
 //                    after a reset.
+//   usb.smp.reset    restarts it (restart: for one that is up but stuck).
 //   usb.smp.upload   fetches the image at `url` (checked against `size` and
 //                    `sha256` before the dongle is touched), uploads it to
 //                    slot 1, marks it for a test boot and resets the dongle.
 //
-// MCUboot runs a new image once; the image confirms itself as soon as its
-// USB is up, so one that never gets there is rolled back at the next reset.
+// MCUboot runs a new image once; the image confirms itself on the first SMP
+// request it hears with USB and its controller up (the read after the reset),
+// and one that hears none in 2 minutes resets and is rolled back.
 // firmware.update reads the list again once the dongle is back: slot 0 the
 // new image, confirmed, is done; the old one there is a rollback.
 
@@ -120,7 +122,19 @@ function update(ip) {
                         bytes: up.bytes, seconds: up.seconds}}};
 }
 
-var COMMANDS = {'status': status, 'firmware.update': update};
+function restart(ip) {
+  var r = ip.results || [];
+  if (!r.length) return ask({op: 'usb.smp.reset', label: 'reset'});
+  if (!r[0].ok) return unanswered(r[0]) || failed('reset: ' + (r[0].error || 'failed'), 'undeliverable');
+  if (r.length < 2) return ask({op: 'usb.smp.images', wait_s: BACK_S, label: 'after reset'});
+  if (!r[1].ok) {
+    return unanswered(r[1]) || failed('it did not come back after the reset: ' + (r[1].error || ''), 'error');
+  }
+  var now = state(r[1].images);
+  return {data: {status: 'done', state: now, data: {version: now.firmware, confirmed: now.confirmed}}};
+}
+
+var COMMANDS = {'status': status, 'restart': restart, 'firmware.update': update};
 
 function encodeDownlink(input) {
   var ip = input.ip, fn = COMMANDS[ip.command];

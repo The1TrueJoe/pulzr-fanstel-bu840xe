@@ -8,6 +8,15 @@
     "params": {"type": "object", "properties": {}}
   },
   {
+    "name": "restart",
+    "title": "Restart",
+    "role": "operator",
+    "remote": true,
+    "confirm": true,
+    "expirySeconds": 900,
+    "params": {"type": "object", "properties": {}}
+  },
+  {
     "name": "firmware.update",
     "title": "Update Firmware",
     "role": "owner",

@@ -556,5 +556,109 @@
       "status": "failed",
       "reason": "unknown"
     }
+  },
+  {
+    "name": "restart, asks for a reset",
+    "command": "restart",
+    "device": {
+      "name": "BU840XE",
+      "eui": "acc:b840"
+    },
+    "results": [],
+    "expect": {
+      "status": "pending",
+      "intents": [
+        {
+          "op": "usb.smp.reset",
+          "label": "reset"
+        }
+      ]
+    }
+  },
+  {
+    "name": "restart, reset sent, waits for it back",
+    "command": "restart",
+    "device": {
+      "name": "BU840XE",
+      "eui": "acc:b840"
+    },
+    "results": [
+      {
+        "ok": true
+      }
+    ],
+    "expect": {
+      "status": "pending",
+      "intents": [
+        {
+          "op": "usb.smp.images",
+          "wait_s": 60,
+          "label": "after reset"
+        }
+      ]
+    }
+  },
+  {
+    "name": "restart, back",
+    "command": "restart",
+    "device": {
+      "name": "BU840XE",
+      "eui": "acc:b840"
+    },
+    "results": [
+      {
+        "ok": true
+      },
+      {
+        "ok": true,
+        "images": [
+          {
+            "slot": 0,
+            "version": "0.0.6",
+            "hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "active": true,
+            "confirmed": true,
+            "pending": false,
+            "permanent": false,
+            "bootable": true
+          }
+        ]
+      }
+    ],
+    "expect": {
+      "status": "done",
+      "state": {
+        "firmware": "0.0.6",
+        "confirmed": true,
+        "waiting": null,
+        "updates": true
+      },
+      "data": {
+        "version": "0.0.6",
+        "confirmed": true
+      }
+    }
+  },
+  {
+    "name": "restart, never came back",
+    "command": "restart",
+    "device": {
+      "name": "BU840XE",
+      "eui": "acc:b840"
+    },
+    "results": [
+      {
+        "ok": true
+      },
+      {
+        "ok": false,
+        "error": "USB 2fe3:000b is not plugged in"
+      }
+    ],
+    "expect": {
+      "status": "failed",
+      "error": "it did not come back after the reset: USB 2fe3:000b is not plugged in",
+      "reason": "error"
+    }
   }
 ]

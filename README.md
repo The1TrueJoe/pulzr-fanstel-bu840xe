@@ -30,10 +30,23 @@ by the accessory's USB id.
 | Command | What |
 |---|---|
 | `status` | Its image list: the running version, whether it is confirmed, what waits in slot 1. Its `state`, shown on the gateway's Backhaul. Run when it is attached |
-| `firmware.update` | `url`, `sha256` and `size` of a `zephyr.signed.bin` (a release's notes give all three). Pulzr fetches it from a host `device.json` lists (`cloud.hosts`: GitHub's) and checks its length and SHA-256 before anything reaches the gateway, which gets a one-time link to it, uploads it to slot 1, marks it for a test boot and resets the dongle. MCUboot runs it once and the image confirms itself once its USB is up; the command then reads the list again: the new image in slot 0, confirmed, is done, the old one is a rollback. The gateway's Bluetooth is gone for about 15 s, so it is a person's, in the console |
+| `restart` | Restarts it over its update port (`usb.smp.reset`, PulzrOS with pulzr-edge 0.5.33 or later), then reads the list once it is back. For a dongle that is up but stuck, with no one there to replug it |
+| `firmware.update` | `url`, `sha256` and `size` of a `zephyr.signed.bin` (a release's notes give all three). Pulzr fetches it from a host `device.json` lists (`cloud.hosts`: GitHub's) and checks its length and SHA-256 before anything reaches the gateway, which gets a one-time link to it, uploads it to slot 1, marks it for a test boot and resets the dongle. MCUboot runs it once and the image confirms itself on the first SMP request it hears with USB and its controller up (that read); the command then reads the list again: the new image in slot 0, confirmed, is done, the old one is a rollback. The gateway's Bluetooth is gone for about 15 s, so it is a person's, in the console |
 
 The gateway fetches only from its firmware hosts (PulzrOS
 `pulzr.edge.firmware_hosts`).
+
+## Recovery
+
+What brings a dongle back with no one on site, from the dongle up:
+
+| Fault | What recovers it |
+|---|---|
+| The firmware hangs | Since 0.0.6, the hardware watchdog resets it within 60 s. It runs on through MCUboot, so a hang there resets too |
+| A new image boots but is broken | MCUboot test-boots it. Since 0.0.6, an image that hears no SMP request within 2 minutes resets, and MCUboot goes back to the old one. An image whose USB or controller does not start resets after 10 s |
+| Up but stuck, so the watchdog is still fed | The `restart` command |
+| Never comes up on USB | PulzrOS's pulzr-ble watch re-authorizes the USB device, then turns its hub port off and on, then cuts the hub's power if nothing else shares it |
+| The image in slot 0 is bad and nothing else is left | Only SWD (`firmware/README.md`). MCUboot has no USB recovery of its own here |
 
 ## Firmware
 
@@ -47,7 +60,7 @@ yet: MCUboot checks only their SHA-256.
 ## Tests
 
 `tests.json` holds Pulzr's test vectors: status, Fanstel's own firmware,
-updates that confirm, roll back or were already done, each with the
+updates that confirm, roll back or were already done, and restarts, each with the
 gateway's answers in the order the codec asks for them.
 [pulzr-codec](https://github.com/pulzar-net/pulzr-codec) runs them in the
 runtime Pulzr runs the codec in, here with `pulzr-codec test .` and on every
