@@ -8,10 +8,9 @@
  * controller drives CTX and CRX around each radio event; CHL and CPS are
  * fixed. P0.06 and P0.08 are the Dongle board's LEDs, so its LED nodes go.
  *
- * LEDs are Fanstel's USB840F/X host board (USB840F/M/X Product
- * Specifications v1.01, schematic): LED1 red on P0.11 through 1k, LED2 blue
- * on P0.14 through 680R, anodes on 3V3, so a low pin lights them. The blue
- * one needs VDD at 3.0 V, which the board's early init sets in REGOUT0.
+ * LEDs: one RGB LED, each color lit by a low pin: red P0.11, green P0.13,
+ * blue P0.12 (found on the bench: Fanstel publishes no BU840XE schematic). Green and blue need VDD at 3.0 V,
+ * which the board's early init sets in REGOUT0.
  */
 
 / {
@@ -39,16 +38,21 @@
 		compatible = "gpio-leds";
 		led_red: led_red {
 			gpios = <&gpio0 11 GPIO_ACTIVE_LOW>;
-			label = "LED1 red";
+			label = "LED red";
+		};
+		led_green: led_green {
+			gpios = <&gpio0 13 GPIO_ACTIVE_LOW>;
+			label = "LED green";
 		};
 		led_blue: led_blue {
-			gpios = <&gpio0 14 GPIO_ACTIVE_LOW>;
-			label = "LED2 blue";
+			gpios = <&gpio0 12 GPIO_ACTIVE_LOW>;
+			label = "LED blue";
 		};
 	};
 
 	aliases {
 		led-red = &led_red;
+		led-green = &led_green;
 		led-blue = &led_blue;
 	};
 

@@ -8,16 +8,16 @@
  *     USB or controller does not start, resets itself, and MCUboot runs the
  *     old image again. An image flashed over SWD confirms at boot.
  *
- * Then main drives the two LEDs, most important first:
- *   fault    red blinks 4 times a second, blue off: USB or the controller
- *            did not start
+ * Then main drives the RGB LED, most important first:
+ *   fault    red blinks 4 times a second: USB or the controller did not
+ *            start
  *   update   red and blue take turns, 4 times a second: an image is being
  *            uploaded, or is uploaded and waiting for the reset
  *   waiting  blue flashes once every 2 s: no host has configured USB, or
  *            it suspended the port
- *   ready    blue steady, blinking off briefly as HCI events and data go
+ *   ready    green steady, blinking off briefly as HCI events and data go
  *            to the host, at most 4 blinks a second
- * Both are dark while MCUboot swaps an image in.
+ * It is dark while MCUboot swaps an image in.
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -45,6 +45,7 @@
 #define FAULT_S 10
 
 static const struct gpio_dt_spec red = GPIO_DT_SPEC_GET(DT_ALIAS(led_red), gpios);
+static const struct gpio_dt_spec green = GPIO_DT_SPEC_GET(DT_ALIAS(led_green), gpios);
 static const struct gpio_dt_spec blue = GPIO_DT_SPEC_GET(DT_ALIAS(led_blue), gpios);
 
 /* bt_hci_preinit's bt_enable_raw, run before main; -EAGAIN if it never ran. */
@@ -153,9 +154,10 @@ static void watchdog_start(void)
 	}
 }
 
-static void show(bool r, bool b)
+static void show(bool r, bool g, bool b)
 {
 	gpio_pin_set_dt(&red, r);
+	gpio_pin_set_dt(&green, g);
 	gpio_pin_set_dt(&blue, b);
 }
 
@@ -177,6 +179,7 @@ int main(void)
 
 	watchdog_start();
 	gpio_pin_configure_dt(&red, GPIO_OUTPUT_INACTIVE);
+	gpio_pin_configure_dt(&green, GPIO_OUTPUT_INACTIVE);
 	gpio_pin_configure_dt(&blue, GPIO_OUTPUT_INACTIVE);
 	mgmt_callback_register(&dfu_cb);
 	mgmt_callback_register(&smp_cb);
@@ -205,20 +208,20 @@ int main(void)
 		}
 
 		if (fault) {
-			show((now / 125) % 2 == 0, false);
+			show((now / 125) % 2 == 0, false, false);
 		} else if (updating(now)) {
 			bool r = (now / 250) % 2 == 0;
 
-			show(r, !r);
+			show(r, false, !r);
 		} else if (!atomic_get(&configured) || atomic_get(&suspended)) {
-			show(false, now % 2000 < 100);
+			show(false, false, now % 2000 < 100);
 		} else {
 			/* Off for 50 ms, then on for at least 200 ms. */
 			if (n != seen && now - blink_at >= 250) {
 				seen = n;
 				blink_at = now;
 			}
-			show(false, now - blink_at >= 50);
+			show(false, now - blink_at >= 50, false);
 		}
 		k_msleep(TICK_MS);
 	}
