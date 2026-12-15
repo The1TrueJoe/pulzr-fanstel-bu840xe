@@ -6,11 +6,52 @@
  * Front-end pins are Fanstel's (BT840 datasheet v1.26, "Control Skyworks
  * Power Amplifier"): CTX P0.17, CRX P0.19, CHL P0.08, CPS P0.06. The
  * controller drives CTX and CRX around each radio event; CHL and CPS are
- * fixed. P0.06 and P0.08 are the Dongle board's LEDs, which nothing here
- * drives (no LED or PWM driver is built).
+ * fixed. P0.06 and P0.08 are the Dongle board's LEDs, so its LED nodes go.
+ *
+ * LEDs are Fanstel's USB840F/X host board (USB840F/M/X Product
+ * Specifications v1.01, schematic): LED1 red on P0.11 through 1k, LED2 blue
+ * on P0.14 through 680R, anodes on 3V3, so a low pin lights them. The blue
+ * one needs VDD at 3.0 V, which the board's early init sets in REGOUT0.
  */
 
 / {
+	aliases {
+		/delete-property/ led0;
+		/delete-property/ led1;
+		/delete-property/ led2;
+		/delete-property/ led3;
+		/delete-property/ led0-green;
+		/delete-property/ led1-red;
+		/delete-property/ led1-green;
+		/delete-property/ led1-blue;
+		/delete-property/ pwm-led0;
+		/delete-property/ pwm-led1;
+		/delete-property/ pwm-led2;
+		/delete-property/ red-pwm-led;
+		/delete-property/ green-pwm-led;
+		/delete-property/ blue-pwm-led;
+		/delete-property/ mcuboot-led0;
+	};
+	/delete-node/ leds;
+	/delete-node/ pwmleds;
+
+	leds {
+		compatible = "gpio-leds";
+		led_red: led_red {
+			gpios = <&gpio0 11 GPIO_ACTIVE_LOW>;
+			label = "LED1 red";
+		};
+		led_blue: led_blue {
+			gpios = <&gpio0 14 GPIO_ACTIVE_LOW>;
+			label = "LED2 blue";
+		};
+	};
+
+	aliases {
+		led-red = &led_red;
+		led-blue = &led_blue;
+	};
+
 	sky66112: radio-fem {
 		compatible = "radio-fem-two-ctrl-pins";
 		ctx-gpios = <&gpio0 17 GPIO_ACTIVE_HIGH>;
@@ -40,4 +81,9 @@
 		gpios = <8 GPIO_ACTIVE_HIGH>;
 		output-high;
 	};
+};
+
+/* Its pins are the Dongle's LEDs: two of them are the front end's. */
+&pwm0 {
+	status = "disabled";
 };

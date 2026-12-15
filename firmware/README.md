@@ -21,6 +21,20 @@ A PulzrOS gateway with both prefers the dongle over the board's own chip
 (PulzrOS `edge_ble_controller`), and a dongle plugged in later takes over
 from the chip (`hotplug.d/bluetooth/40-pulzr-probe`).
 
+## LEDs
+
+Fanstel's USB840F/X host board (its product specifications, schematic): LED1
+red on P0.11, LED2 blue on P0.14, both lit by a low pin. The overlay drops
+the nRF52840 Dongle's LED nodes, two of whose pins are the front end's.
+
+| Pattern | Means |
+|---|---|
+| Blue steady, blinking off briefly | Ready; each blink is HCI events or data to the host, at most 4 a second |
+| Blue flash every 2 s | No host has configured USB, or it suspended the port |
+| Red and blue taking turns | An image is uploading, or uploaded and waiting for the reset |
+| Both dark, for about 20 s after an update | MCUboot swapping the image in |
+| Red blinking fast, blue off | USB or the Bluetooth controller did not start (the image stays unconfirmed) |
+
 ## Build
 
 ```sh
