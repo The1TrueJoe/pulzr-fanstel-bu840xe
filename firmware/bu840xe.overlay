@@ -61,20 +61,36 @@
 	};
 };
 
-&radio {
-	fem = <&sky66112>;
-};
+/* No `fem = <&sky66112>` on &radio: with the controller switching CTX and CRX,
+ * every GATT connection dropped within a few seconds (scanning was fine), even
+ * with the front end in bypass. Until that is understood the front end is held
+ * in bypass below, so the radio's own +8 dBm and sensitivity are what it has:
+ * no PA or LNA.
+ */
 
 &gpio0 {
-	/* Low: the PA and LNA in the path, not bypassed. */
+	/* Bypass, receive: CPS high, CRX high, CTX low. The bypass path carries
+	 * transmit too.
+	 */
 	sky66112-cps {
 		gpio-hog;
 		gpios = <6 GPIO_ACTIVE_HIGH>;
+		output-high;
+	};
+	sky66112-crx {
+		gpio-hog;
+		gpios = <19 GPIO_ACTIVE_HIGH>;
+		output-high;
+	};
+	sky66112-ctx {
+		gpio-hog;
+		gpios = <17 GPIO_ACTIVE_HIGH>;
 		output-low;
 	};
 
-	/* High: the PA's high-power mode. With the radio at 0 dBm that is
-	 * about +20 dBm out; the module's FCC grant allows the radio at +2.
+	/* High: the PA's high-power mode, for when the PA is back in the path.
+	 * With the radio at 0 dBm that is about +20 dBm out; the module's FCC
+	 * grant allows the radio at +2.
 	 */
 	sky66112-chl {
 		gpio-hog;

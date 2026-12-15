@@ -3,6 +3,9 @@
 A [Pulzr](https://pulzr.net) gateway accessory type for the Fanstel BU840XE
 USB Bluetooth dongle: an nRF52840 with a Skyworks front end (about +20 dBm
 out, an LNA) and a u.FL antenna, for Bluetooth at a car park's distances.
+Since 0.0.5 the firmware holds the front end in bypass: with the controller
+switching it, every GATT connection dropped within seconds. Until that is
+fixed it has the nRF52840's own +8 dBm and sensitivity.
 Plugged into a PulzrOS gateway, it is the gateway's Bluetooth radio, not a
 device: offered on the gateway's **Backhaul** page by its USB id, attached
 there, and updated from Pulzr.
