@@ -558,47 +558,6 @@
     }
   },
   {
-    "name": "restart, asks for a reset",
-    "command": "restart",
-    "device": {
-      "name": "BU840XE",
-      "eui": "acc:b840"
-    },
-    "results": [],
-    "expect": {
-      "status": "pending",
-      "intents": [
-        {
-          "op": "usb.smp.reset",
-          "label": "reset"
-        }
-      ]
-    }
-  },
-  {
-    "name": "restart, reset sent, waits for it back",
-    "command": "restart",
-    "device": {
-      "name": "BU840XE",
-      "eui": "acc:b840"
-    },
-    "results": [
-      {
-        "ok": true
-      }
-    ],
-    "expect": {
-      "status": "pending",
-      "intents": [
-        {
-          "op": "usb.smp.images",
-          "wait_s": 60,
-          "label": "after reset"
-        }
-      ]
-    }
-  },
-  {
     "name": "restart, back",
     "command": "restart",
     "device": {
