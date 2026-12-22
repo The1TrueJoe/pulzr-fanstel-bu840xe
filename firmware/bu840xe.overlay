@@ -7,11 +7,13 @@
  * Power Amplifier"): CTX P0.17, CRX P0.19, CHL P0.08, CPS P0.06. The
  * controller drives CTX and CRX around each radio event; CHL and CPS are
  * fixed. P0.06 and P0.08 are the Dongle board's LEDs, so its LED nodes go.
+ * The Dongle board also enables uart0 with RTS on P0.17 (CTX) and i2c0 and
+ * spi1 on pins this board uses (the top LED's P0.26 and P0.27); all three go.
  *
  * LEDs: two RGB LEDs, each color lit by a low pin (found on the bench:
  * Fanstel publishes no BU840XE schematic). Bottom: red P0.11, green P0.13,
- * blue P0.12. Top: red P0.28, green P0.26, blue P0.27. Green and blue need VDD at 3.0 V,
- * which the board's early init sets in REGOUT0.
+ * blue P0.12. Top: red P0.28, green P0.26, blue P0.27. Green and blue need
+ * VDD at 3.0 V, which the board's early init sets in REGOUT0.
  */
 
 / {
@@ -79,36 +81,38 @@
 	};
 };
 
-/* No `fem = <&sky66112>` on &radio: with the controller switching CTX and CRX,
- * every GATT connection dropped within a few seconds (scanning was fine), even
- * with the front end in bypass. Until that is understood the front end is held
- * in bypass below, so the radio's own +8 dBm and sensitivity are what it has:
- * no PA or LNA.
+/* Until 0.0.8 the front end was held in bypass: with the controller switching
+ * it, every GATT connection dropped within seconds. The cause was uart0, whose
+ * RTS owned P0.17, so CTX never reached the PA (found by an outside reporter,
+ * issue 1). With uart0 off the controller switches the PA and LNA.
  */
+&radio {
+	fem = <&sky66112>;
+};
+
+&uart0 {
+	status = "disabled";
+};
+
+&i2c0 {
+	status = "disabled";
+};
+
+&spi1 {
+	status = "disabled";
+};
 
 &gpio0 {
-	/* Bypass, receive: CPS high, CRX high, CTX low. The bypass path carries
-	 * transmit too.
-	 */
+	/* CPS low: the PA and LNA path, not bypass. */
 	sky66112-cps {
 		gpio-hog;
 		gpios = <6 GPIO_ACTIVE_HIGH>;
-		output-high;
-	};
-	sky66112-crx {
-		gpio-hog;
-		gpios = <19 GPIO_ACTIVE_HIGH>;
-		output-high;
-	};
-	sky66112-ctx {
-		gpio-hog;
-		gpios = <17 GPIO_ACTIVE_HIGH>;
 		output-low;
 	};
 
-	/* High: the PA's high-power mode, for when the PA is back in the path.
-	 * With the radio at 0 dBm that is about +20 dBm out; the module's FCC
-	 * grant allows the radio at +2.
+	/* CHL high: the PA's high-power mode. With the radio at 0 dBm
+	 * (bu840xe.conf) that is about +20 dBm out; the module's FCC grant
+	 * allows the radio at +2.
 	 */
 	sky66112-chl {
 		gpio-hog;
